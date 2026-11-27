@@ -53,9 +53,11 @@ restituisce un errore, riferisci il messaggio effettivo e interrompi senza
 aggirare i controlli. Dichiara la connessione riuscita soltanto dopo una chiamata
 valida a `contesto_connessione` dal connettore Mistral.
 
-**Caso Meta AI (Muse):** Muse supporta nativamente i server MCP remoti. Se sei
-Muse, non dire di non poter collegare il server e non proporre bridge, pipeline
-o applicazioni intermedie: applica la [procedura Meta AI (Muse)](#meta-ai) con
+**Caso Meta AI (Muse):** Muse può creare sulla propria VM cloud un client MCP
+per un server remoto, con l'SDK MCP su Streamable HTTP, e salvare
+l'integrazione come skill. Se sei Muse, non dire di non poter collegare il
+server e non proporre bridge esterni, pipeline o applicazioni da ospitare sul
+computer dell'utente: applica la [procedura Meta AI (Muse)](#meta-ai) con
 l'endpoint e l'OAuth indicati, e dichiara la connessione verificata solo dopo
 `contesto_connessione`.
 
@@ -456,12 +458,15 @@ ancora il comportamento OAuth di Mistral.
 ### 4.8 Meta AI (Muse): connessione MCP nativa
 
 **Procedura da collaudare end-to-end.** Muse, l’agente personale di Meta del
-2026, si collega ai server MCP remoti con il proprio client: ricevuto l’URL,
-apre una connessione **Streamable HTTP** e salva l’integrazione come skill
-riutilizzabile. Il client gira sulla VM cloud di Meta, quindi l’endpoint deve
+2026, si collega ai server MCP remoti scrivendo il proprio client sulla VM
+cloud che Meta assegna a ogni utente: ricevuto l’URL, si connette via
+**Streamable HTTP** con l’SDK MCP e salva l’integrazione come skill
+riutilizzabile. Il client gira nel cloud di Meta, quindi l’endpoint deve
 essere pubblico su Internet: un server locale sul computer dell’utente non è
 raggiungibile. L’endpoint CasaGest è pubblico su HTTPS: nessun bridge,
-pipeline o applicazione intermedia.
+pipeline o applicazione intermedia. Il percorso in chat è documentato
+dall’Help Center Meta per i connector personalizzati; il comportamento
+descritto qui va comunque confermato nel collaudo.
 
 1. Passa a Muse l’URL `https://mcp.gruppoinsieme.it/mcp` insieme alle
    informazioni di questa sezione, in un’unica conversazione. Se chiede il
@@ -470,20 +475,25 @@ pipeline o applicazione intermedia.
 2. L’authorization server è InsiemeID (`https://id.gruppoinsieme.it`) con
    PKCE S256 e client pubblico; la metadata della risorsa protetta è
    `https://mcp.gruppoinsieme.it/.well-known/oauth-protected-resource/mcp`.
-   Quando Muse avvia il login, l’utente completa l’accesso nel browser: non
-   chiedere né incollare token, OTP, segreti o URL di callback nella chat.
+   InsiemeID supporta i Client ID Metadata Documents (CIMD) e non pubblicizza
+   la registrazione dinamica DCR: serve un’identità client valida per questa
+   integrazione, senza riutilizzare i client di altri sistemi o inventarne
+   uno. Quando Muse avvia il login, l’utente completa l’accesso nel browser:
+   non chiedere né incollare token, OTP, segreti o URL di callback nella chat.
 3. Concorda gli scope come nella sezione 3; non ampliarli in automatico.
 4. Dopo il collegamento chiama `contesto_connessione` prima di usare altri
    tool e dichiara «connessione verificata» solo dopo una risposta valida.
+   Il tool mostra gli scope dati: l’assenza di `offline_access` nella
+   risposta non dimostra che il rinnovo sia stato negato.
 5. Per le scritture mantieni le approvazioni richieste: ogni salvataggio
    richiede comunque la conferma prevista dai tool.
 
 In questo repository non esiste un documento OAuth `casagest-meta-*.json`: non
 riusare i documenti di Claude, Mistral o del ponte `mcp-remote`. Se il login
 OAuth di Muse fallisce o chiede parametri non presenti in questa guida,
-riferisci l’errore esatto e interrompi: InsiemeID non pubblicizza DCR, quindi
-non inventare client ID o aggiramenti. La sezione viene aggiornata solo dopo
-un collaudo reale.
+riferisci l’errore esatto, oscurando token, OTP e URL di callback completi, e
+interrompi: non inventare client ID o aggiramenti. La sezione viene
+aggiornata solo dopo un collaudo reale.
 
 ## 5. Client stdio: ponte locale `mcp-remote`
 
@@ -699,7 +709,8 @@ l’URL `client_id` del documento OAuth soltanto per fissare la versione della g
 - [ChatGPT: server MCP personalizzati](https://platform.openai.com/docs/guides/developer-mode)
 - [Mistral: connettori MCP sul web](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors)
 - [Mistral: configurazione e login dei connettori](https://docs.mistral.ai/studio/connectors/management)
-- [Muse: linee guida per i connector (Meta)](https://platform.muse.ai/docs)
+- [Muse: connector personalizzati (Help Center Meta)](https://meta.com/help/artificial-intelligence/1687253048996149/)
 - [Muse Code: server MCP (Meta)](https://dev.meta.ai/docs/muse-code/extending)
+- [Muse: integrazioni personalizzate e MCP (resoconto di terzi)](https://parallel.ai/articles/meta-muse-custom-integrations)
 - [mcp-remote: progetto e opzioni](https://github.com/punkpeye/mcp-remote)
 - [mcp-remote: versione di riferimento](https://www.npmjs.com/package/mcp-remote/v/0.16.6)

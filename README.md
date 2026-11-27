@@ -31,10 +31,11 @@ Il campo «ID client» usa il documento pubblico già predisposto per questa
 integrazione; non occorre cercare una voce CIMD nel menu o inventare credenziali.
 Il login completo va comunque verificato dal connettore Mistral.
 
-**Meta AI (Muse):** Muse supporta nativamente i server MCP remoti: passagli
-l’URL `https://mcp.gruppoinsieme.it/mcp` e segui la
+**Meta AI (Muse):** Muse crea sulla propria VM cloud un client MCP per i
+server remoti e salva l’integrazione come skill: passagli l’URL
+`https://mcp.gruppoinsieme.it/mcp` e segui la
 [procedura dedicata](INSTRUCTIONS.md#meta-ai). Trasporto Streamable HTTP e
-OAuth InsiemeID; nessun bridge e nessun token nella chat.
+OAuth InsiemeID; nessun bridge esterno e nessun token nella chat.
 
 ## Contenuto
 
