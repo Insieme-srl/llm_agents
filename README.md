@@ -46,6 +46,7 @@ OAuth InsiemeID; nessun bridge esterno e nessun token nella chat.
 | [oauth/casagest-mcp-remote.json](oauth/casagest-mcp-remote.json) | Identità OAuth pubblica del ponte locale `mcp-remote`, senza segreti. |
 | [oauth/casagest-mistral-web.json](oauth/casagest-mistral-web.json) | Identità OAuth pubblica predisposta da Insieme per il connettore CasaGest su Mistral web; flusso completo da collaudare. |
 | [oauth/casagest-claude-web.json](oauth/casagest-claude-web.json) | Identità OAuth pubblica predisposta da Insieme per il connettore CasaGest su Claude web; flusso completo da collaudare. |
+| [oauth/casagest-muse.json](oauth/casagest-muse.json) | Identità OAuth pubblica predisposta da Insieme per il connettore CasaGest su Meta Muse (callback `agent.meta.ai`); flusso completo da collaudare. |
 
 Le istruzioni coprono OpenCode, Claude, Cursor, VS Code, ChatGPT, Mistral web
 e Meta AI (Muse). Preferisci
