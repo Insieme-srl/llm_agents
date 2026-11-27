@@ -1,6 +1,6 @@
 # CasaGest MCP — istruzioni complete di collegamento e utilizzo
 
-Aggiornamento: 17 novembre 2026.
+Aggiornamento: 27 novembre 2026.
 
 Questa guida è destinata sia all’utente sia all’assistente AI che lo aiuta.
 Applica la sezione [RULES](#rules) alle operazioni CasaGest, nel rispetto delle
@@ -53,6 +53,14 @@ restituisce un errore, riferisci il messaggio effettivo e interrompi senza
 aggirare i controlli. Dichiara la connessione riuscita soltanto dopo una chiamata
 valida a `contesto_connessione` dal connettore Mistral.
 
+**Caso Meta AI (Muse):** se leggi questa guida come Meta AI, il tuo percorso è
+la [procedura Meta AI](#meta-ai), previa ammissione ai Meta AI Connectors.
+Se nella surface corrente non disponi degli strumenti connector della preview
+(per esempio in una chat WhatsApp), dillo chiaramente: una chat non è un
+connettore e non può aggiungerlo. Non riutilizzare le procedure di Claude o
+Mistral, non improvvisare passi della preview e non dichiarare collegato un
+server che non hai verificato con `contesto_connessione`.
+
 ## 1. Parametri del servizio
 
 | Parametro | Valore |
@@ -94,7 +102,7 @@ InsiemeID pubblicizza il supporto ai **Client ID Metadata Documents (CIMD)**:
 un client pubblico si identifica con il proprio documento HTTPS e usa PKCE S256,
 senza segreto. La registrazione dinamica **DCR non è attualmente pubblicizzata**.
 
-Le procedure specifiche delle sezioni 4.1–4.7 prevalgono su questa indicazione
+Le procedure specifiche delle sezioni 4.1–4.8 prevalgono su questa indicazione
 generale: **per Claude web usa il client dedicato della sezione 4.3**. Negli altri
 casi, se la procedura prevede «identità pubblicata», «CIMD» o un’opzione equivalente,
 preferiscila alla registrazione automatica DCR. Non copiare l’identità di OpenCode
@@ -445,6 +453,41 @@ Dopo il login abilita il connettore nella conversazione Mistral e verifica
 l’accettazione del documento e del callback da parte di InsiemeID non prova
 ancora il comportamento OAuth di Mistral.
 
+<a id="meta-ai"></a>
+
+### 4.8 Meta AI (Muse): connector in anteprima
+
+**Procedura da collaudare end-to-end, previa ammissione al programma.** Meta AI
+può chiamare i server MCP tramite i
+[Meta AI Connectors](https://dev.meta.ai/products/connectors): un connector
+espone all’assistente un server MCP già esistente, con onboarding dell’endpoint
+tramite interfaccia guidata o MCP e collegamento dell’account tramite OAuth.
+La preview è riservata agli sviluppatori ammessi con selezione per ondate.
+Le surface confermate da Meta sono oggi gli occhiali AI e le app/web Meta AI:
+WhatsApp non è annunciata. Non promettere l’uso da WhatsApp e non descrivere
+menu o campi della preview prima di averli osservati.
+
+1. Verifica con l’utente che l’ambiente disponga degli strumenti connector
+   della preview (AI Developer Center) e dell’ammissione al programma. Senza
+   accesso non c’è nulla da configurare in chat: riferisci il limite e lascia
+   all’utente la richiesta verso Meta o l’assistenza Insieme.
+2. Durante l’onboarding registra `https://mcp.gruppoinsieme.it/mcp` come server
+   MCP remoto. Il server richiede OAuth con InsiemeID: non selezionare accesso
+   anonimo, non inserire segreti e non disattivare l’autenticazione.
+3. Concorda gli scope come nella sezione 3 quando il flusso lo consente; non
+   ampliarli in automatico.
+4. Il collegamento dell’account avviene con OAuth: l’utente completa il login
+   InsiemeID nel flusso previsto da Meta. Non chiedere token, OTP, segreti o
+   URL di callback completi nella conversazione.
+5. Dopo il collegamento chiama `contesto_connessione` prima di usare altri tool
+   e dichiara «connessione verificata» solo dopo una risposta valida.
+
+In questo repository non esiste un documento OAuth `casagest-meta-*.json`: non
+riusare i documenti di Claude, Mistral o del ponte `mcp-remote` con Meta AI.
+I requisiti dell’account linking Meta vanno verificati sulla documentazione
+ufficiale del programma durante l’onboarding: questa sezione li riassume senza
+certificarli e viene aggiornata solo dopo un collaudo reale.
+
 ## 5. Client stdio: ponte locale `mcp-remote`
 
 Usalo soltanto se il client richiede un comando locale oppure il suo OAuth HTTP
@@ -636,9 +679,9 @@ Verificato sul servizio il 17 novembre 2026:
   dopo il consenso a `properties.create`.
 
 Questi risultati non certificano ogni account o gli altri client. Le procedure
-Claude, Cursor, VS Code, ChatGPT, Mistral e del ponte sono documentate sulla base delle
-fonti sotto e richiedono il proprio collaudo end-to-end. Non includere nei
-documenti pubblici i dati reali usati nelle prove.
+Claude, Cursor, VS Code, ChatGPT, Mistral, Meta AI (Muse) e del ponte sono
+documentate sulla base delle fonti sotto e richiedono il proprio collaudo
+end-to-end. Non includere nei documenti pubblici i dati reali usati nelle prove.
 
 Per aggiornare questa guida, verifica nuovamente discovery, formati dei client,
 flag del ponte e catalogo del server. Per una versione immutabile delle istruzioni
@@ -659,5 +702,6 @@ l’URL `client_id` del documento OAuth soltanto per fissare la versione della g
 - [ChatGPT: server MCP personalizzati](https://platform.openai.com/docs/guides/developer-mode)
 - [Mistral: connettori MCP sul web](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors)
 - [Mistral: configurazione e login dei connettori](https://docs.mistral.ai/studio/connectors/management)
+- [Meta AI Connectors: anteprima per sviluppatori](https://dev.meta.ai/products/connectors)
 - [mcp-remote: progetto e opzioni](https://github.com/punkpeye/mcp-remote)
 - [mcp-remote: versione di riferimento](https://www.npmjs.com/package/mcp-remote/v/0.16.6)

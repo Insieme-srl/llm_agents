@@ -31,6 +31,12 @@ Il campo «ID client» usa il documento pubblico già predisposto per questa
 integrazione; non occorre cercare una voce CIMD nel menu o inventare credenziali.
 Il login completo va comunque verificato dal connettore Mistral.
 
+**Meta AI (Muse):** il collegamento passa dai
+[Meta AI Connectors](https://dev.meta.ai/products/connectors), in anteprima per
+sviluppatori su selezione. Segui la [procedura dedicata](INSTRUCTIONS.md#meta-ai):
+senza accesso alla preview non c’è nulla da configurare in chat, e WhatsApp non
+è una surface supportata.
+
 ## Contenuto
 
 | File | Scopo |
@@ -41,7 +47,8 @@ Il login completo va comunque verificato dal connettore Mistral.
 | [oauth/casagest-mistral-web.json](oauth/casagest-mistral-web.json) | Identità OAuth pubblica predisposta da Insieme per il connettore CasaGest su Mistral web; flusso completo da collaudare. |
 | [oauth/casagest-claude-web.json](oauth/casagest-claude-web.json) | Identità OAuth pubblica predisposta da Insieme per il connettore CasaGest su Claude web; flusso completo da collaudare. |
 
-Le istruzioni coprono OpenCode, Claude, Cursor, VS Code, ChatGPT e Mistral web. Preferisci
+Le istruzioni coprono OpenCode, Claude, Cursor, VS Code, ChatGPT, Mistral web
+e Meta AI (Muse). Preferisci
 HTTP remoto nativo; usa il ponte stdio soltanto quando necessario. La guida
 distingue gli esempi di configurazione dai collegamenti effettivamente collaudati.
 
