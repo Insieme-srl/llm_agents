@@ -488,12 +488,17 @@ descritto qui va comunque confermato nel collaudo.
 5. Per le scritture mantieni le approvazioni richieste: ogni salvataggio
    richiede comunque la conferma prevista dai tool.
 
-In questo repository non esiste un documento OAuth `casagest-meta-*.json`: non
-riusare i documenti di Claude, Mistral o del ponte `mcp-remote`. Se il login
-OAuth di Muse fallisce o chiede parametri non presenti in questa guida,
-riferisci l’errore esatto, oscurando token, OTP e URL di callback completi, e
-interrompi: non inventare client ID o aggiramenti. La sezione viene
-aggiornata solo dopo un collaudo reale.
+L’identità OAuth del client Muse si fornisce con un documento CIMD dedicato
+pubblicato in questo repository, come già fatto per Claude web e Mistral web:
+se non esiste ancora, chiederne la pubblicazione a Insieme e interrompi,
+senza riprovare al buio il login. Non riusare i documenti di Claude, Mistral o
+del ponte `mcp-remote` e non inventare client ID. Il callback dichiarato nel
+documento deve coincidere esattamente con quello usato dal client di Muse:
+InsiemeID confronta la stringa esatta e rifiuta wildcard, fragment e callback
+non HTTPS in produzione. Se il login OAuth di Muse fallisce o chiede parametri
+non presenti in questa guida, riferisci l’errore esatto, oscurando token, OTP
+e URL di callback completi, e interrompi. La sezione viene aggiornata solo
+dopo un collaudo reale.
 
 ## 5. Client stdio: ponte locale `mcp-remote`
 
