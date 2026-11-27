@@ -31,11 +31,10 @@ Il campo «ID client» usa il documento pubblico già predisposto per questa
 integrazione; non occorre cercare una voce CIMD nel menu o inventare credenziali.
 Il login completo va comunque verificato dal connettore Mistral.
 
-**Meta AI (Muse):** il collegamento passa dai
-[Meta AI Connectors](https://dev.meta.ai/products/connectors), in anteprima per
-sviluppatori su selezione. Segui la [procedura dedicata](INSTRUCTIONS.md#meta-ai):
-senza accesso alla preview non c’è nulla da configurare in chat, e WhatsApp non
-è una surface supportata.
+**Meta AI (Muse):** Muse supporta nativamente i server MCP remoti: passagli
+l’URL `https://mcp.gruppoinsieme.it/mcp` e segui la
+[procedura dedicata](INSTRUCTIONS.md#meta-ai). Trasporto Streamable HTTP e
+OAuth InsiemeID; nessun bridge e nessun token nella chat.
 
 ## Contenuto
 
