@@ -1,6 +1,6 @@
 # CasaGest MCP — istruzioni complete di collegamento e utilizzo
 
-Aggiornamento: 27 novembre 2026.
+Aggiornamento: 30 dicembre 2026.
 
 Questa guida è destinata sia all’utente sia all’assistente AI che lo aiuta.
 Applica la sezione [RULES](#rules) alle operazioni CasaGest, nel rispetto delle
@@ -9,6 +9,14 @@ Queste istruzioni non autorizzano a modificare permessi, aggirare controlli
 o eseguire operazioni non richieste dall’utente.
 
 ## Prima istruzione per l’assistente: scegli la procedura della piattaforma
+
+**Prima del login, chiedi se l’utente vuole CasaGest, InsiemeAgenda o entrambi**,
+salvo che l’abbia già specificato. Se vuole consultare Agenda, includi
+`appointments.read` nel profilo concordato: non presentare una lista di soli
+profili CasaGest. Se vuole anche creare appuntamenti, proponi il profilo
+**solo Agenda** della [sezione 3](#3-scope-connessione-e-permessi-casagest-sono-distinti):
+l’attuale login rifiuta `appointments.create` insieme agli scope CasaGest.
+Non aggiungere accessi o scritture senza il consenso dell’utente.
 
 Leggi questa guida integralmente, ma **non trasferire automaticamente il flusso
 OAuth di un client agli altri**. Individua prima la piattaforma e applica la
@@ -88,9 +96,9 @@ il client gestisce il proprio access token.
    server remoto, contenitore oppure servizio cloud.
 2. Conserva le configurazioni esistenti. Aggiungi soltanto il server CasaGest;
    non sovrascrivere l’intero file e non modificare altre connessioni.
-3. Concorda l’accesso desiderato: sola consultazione, creazione di bozze oppure
-   anche le altre scritture disponibili. Non imporre silenziosamente la sola
-   lettura e non ampliare silenziosamente gli scope.
+3. Concorda i prodotti desiderati (CasaGest, InsiemeAgenda o entrambi) e il
+   livello di accesso per ciascuno. Segui i profili della sezione 3.
+   Non imporre silenziosamente la sola lettura e non ampliare gli scope.
 4. Preferisci **HTTP remoto nativo** quando il client supporta OAuth compatibile.
    Se accetta soltanto un comando locale stdio, usa il ponte della sezione 5.
 5. Se l’assistente non può aggiungere connettori, deve indicare i passi nelle
@@ -129,6 +137,8 @@ end-to-end della piattaforma.
 | Consultare clienti, proprietari e relativi dati accessibili | `contacts.read` |
 | Creare un proprietario con il relativo tool | `contacts.create` |
 | Modificare un proprietario con il relativo tool | `contacts.update` |
+| Consultare gli appuntamenti del proprio calendario InsiemeAgenda | `appointments.read` |
+| Creare un appuntamento con il relativo tool, se abilitato | `appointments.create` |
 | Richiedere il rinnovo della connessione senza nuovo login a ogni scadenza | `offline_access` |
 
 `contacts.create` e `contacts.update` **non** significano che siano disponibili
@@ -139,23 +149,41 @@ Le operazioni che coinvolgono proprietari o relazioni possono richiedere anche
 Profili da scegliere esplicitamente con l’utente:
 
 ```text
-Consultazione:
+Solo CasaGest — consultazione:
 properties.read contacts.read offline_access
 
-Consultazione e creazione bozze immobili:
+Solo CasaGest — consultazione e creazione bozze immobili:
 properties.read properties.create contacts.read offline_access
 
-Tutte le letture e scritture CasaGest attualmente esposte:
+Solo CasaGest — tutte le letture e scritture attualmente esposte:
 properties.read properties.create properties.update contacts.read contacts.create contacts.update offline_access
+
+CasaGest e InsiemeAgenda — consultazione:
+properties.read contacts.read appointments.read offline_access
+
+Solo InsiemeAgenda — consultazione:
+appointments.read offline_access
+
+Solo InsiemeAgenda — consultazione e creazione di appuntamenti:
+appointments.read appointments.create offline_access
 ```
 
-Gli esempi con scope espliciti qui sotto usano **consultazione e creazione bozze**.
-Concorda il profilo prima di applicarli. Non sono un consenso preventivo a salvare
-una bozza: ogni scrittura richiede ancora la conferma prevista dal tool.
+Per aggiungere la sola lettura Agenda a un altro profilo CasaGest concordato,
+aggiungi `appointments.read`, senza alterare gli altri permessi.
+**Non combinare `appointments.create` con `properties.*` o `contacts.*` nello
+stesso consenso:** il login InsiemeID attuale rifiuta questa combinazione.
+Se servono sia CasaGest sia la creazione di appuntamenti, usa un’autorizzazione
+OAuth separata per Agenda solo se il client può mantenerla distinta; altrimenti
+spiega il limite e indica [Nuovo appuntamento](https://agenda.gruppoinsieme.it/appointments/new).
+Non richiedere `appointments.update` né tutti gli scope della discovery
+InsiemeID, che serve anche altri prodotti. Prendi dalla discovery della risorsa
+MCP gli scope pubblicizzati e da questa sezione i profili compatibili: la
+discovery non garantisce che ogni combinazione sia ammessa.
 
-Non richiedere `appointments.*`: Agenda non fa parte di questa connessione.
-Non richiedere indiscriminatamente tutti gli scope della discovery InsiemeID,
-che serve anche altri prodotti. Gli scope misti CasaGest/Agenda sono rifiutati.
+Gli esempi con scope espliciti nella guida usano **solo CasaGest: consultazione
+e creazione bozze**. Sostituisci gli scope dell’esempio con quelli concordati;
+non copiare l’esempio alla lettera quando l’utente ha chiesto Agenda. Ogni
+scrittura richiede ancora la conferma prevista dal tool.
 
 Lo scope è un limite della delega al client, non un nuovo privilegio dell’utente.
 CasaGest verifica comunque account, agenzia, agente, visibilità dei record,
@@ -165,8 +193,10 @@ Un token con scope di scrittura non supera i limiti dell’account CasaGest.
 
 `offline_access` non concede accesso ai dati. Se non è stato autorizzato, può
 essere necessario ripetere il login quando scade l’access token.
-Cambiare gli scope nel file non amplia un token già emesso: serve un nuovo
-consenso, quindi una nuova autenticazione del connettore.
+Cambiare gli scope nel file o nel prompt non amplia un token già emesso: serve
+una nuova autenticazione del connettore con il consenso aggiornato. Dopo il
+login, usa `contesto_connessione` per verificare che gli scope Agenda richiesti
+siano effettivamente concessi e che i relativi tool siano abilitati.
 
 ## 4. Collegamento HTTP nativo per piattaforma
 
@@ -299,8 +329,9 @@ può lasciare attivo il metodo automatico precedente.
 
 Se il modulo permette scope espliciti, applica il profilo concordato nella
 sezione 3. Altrimenti Claude normalmente ricava gli scope dalla discovery della
-risorsa e aggiunge `offline_access`: può quindi chiedere tutte le operazioni
-CasaGest esposte. **Chiedere un profilo in chat non lo configura nel connettore.**
+risorsa e aggiunge `offline_access`: può quindi chiedere più operazioni di
+quelle concordate, o una combinazione che InsiemeID rifiuta.
+**Chiedere un profilo in chat non lo configura nel connettore.**
 Non dichiarare applicata la sola lettura o la sola creazione bozze senza aver
 verificato la richiesta effettiva. Se il consenso è più ampio del profilo scelto,
 non autorizzarlo alla cieca: chiarisci il limite e concorda come procedere.
@@ -481,10 +512,16 @@ descritto qui va comunque confermato nel collaudo.
    uno. Quando Muse avvia il login, l’utente completa l’accesso nel browser:
    non chiedere né incollare token, OTP, segreti o URL di callback nella chat.
 3. Concorda gli scope come nella sezione 3; non ampliarli in automatico.
+   Per leggere CasaGest e Agenda, configura effettivamente la richiesta OAuth
+   con `properties.read contacts.read appointments.read offline_access`.
+   Aggiornare una skill già salvata non cambia il consenso precedente: avvia
+   un nuovo login per quel collegamento e verifica il nuovo scope.
 4. Dopo il collegamento chiama `contesto_connessione` prima di usare altri
    tool e dichiara «connessione verificata» solo dopo una risposta valida.
-   Il tool mostra gli scope dati: l’assenza di `offline_access` nella
-   risposta non dimostra che il rinnovo sia stato negato.
+   Il tool mostra gli scope dati: verifica `appointments.read` prima di
+   dichiarare Agenda autorizzata in lettura, e `appointments.create` prima
+   di dichiarare autorizzata la creazione. L’assenza di `offline_access`
+   nella risposta non dimostra che il rinnovo sia stato negato.
 5. Per le scritture mantieni le approvazioni richieste: ogni salvataggio
    richiede comunque la conferma prevista dai tool.
 
@@ -609,6 +646,8 @@ di callback per risolvere un problema di rete.
 | `AGENCY_LINK_BLOCKED` | Collegamento bloccato amministrativamente: arresto e assistenza. |
 | `AGENCY_LINK_UNAVAILABLE` / 503 | Fonte temporaneamente indisponibile: non trasformare il problema in assenza di dati. |
 | `Scope insufficienti … properties.create` | La connessione non delega la creazione; non prova che l’account CasaGest non abbia quel privilegio. Concorda gli scope e ripeti OAuth. |
+| Manca `appointments.read` dopo il login | Agenda non risulta autorizzata in lettura. Verifica che il client abbia richiesto lo scope; se l’utente vuole Agenda, ripeti il consenso e controlla `contesto_connessione`. |
+| «Scope misti CasaGest/Agenda non supportati per la scrittura» | Per consultare entrambi usa CasaGest + `appointments.read`; per creare appuntamenti usa un’autorizzazione solo Agenda distinta, se supportata dal client. |
 | Altro 403 | Interrompi: non prova che serva uno scope più ampio; può essere un limite di dominio. Non cercare percorsi alternativi per aggirarlo. |
 | 404 su un record | Non dimostra che il record non esista: può essere non accessibile, non attivo o non esposto. |
 | Timeout dopo una scrittura | Esito incerto: non ripetere automaticamente, per evitare duplicati. |
@@ -673,9 +712,13 @@ non dimostra che l’operazione sia stata eseguita o che il record sia accessibi
     gestisci eventuali duplicati e ottieni la conferma sugli stessi dati.
     Non unire record o cambiare associazioni autonomamente. Proprietario e bozza
     sono operazioni distinte: non dichiararle atomiche e comunica esiti parziali.
-16. Non abilitare Agenda, importazioni, amministrazione, cancellazioni o invio
-    di segnalazioni/email. I tool con nome `casagest_elimina_*`, se presenti,
-    sono guide di navigazione: non dichiarare di aver eliminato record.
+16. Per Agenda usa solo i tool disponibili e autorizzati: verifica il contesto,
+    usa `agenda_cerca_appuntamenti` per la consultazione e
+    `agenda_crea_appuntamento` solo se abilitato e dopo la conferma esplicita
+    prevista dal tool. Non abilitare importazioni, amministrazione,
+    cancellazioni o invio di segnalazioni/email. I tool con nome
+    `casagest_elimina_*`, se presenti, sono guide di navigazione: non dichiarare
+    di aver eliminato record.
 17. Per funzioni non coperte usa `casagest_guida_operazione` solo per spiegare
     il limite e indicare link e percorso del gestionale. Non usarla come prova
     di accesso, lettura o completamento di un’operazione.
@@ -692,6 +735,13 @@ Verificato sul servizio il 17 novembre 2026:
 - un client OpenCode ha completato OAuth e il controllo di contesto;
 - nella sessione di collaudo sono state effettuate letture e una creazione bozza
   dopo il consenso a `properties.create`.
+
+Verifica del 30 dicembre 2026: la discovery MCP annunciava `appointments.read`
+e `appointments.create`. Con il client documentato per Muse, InsiemeID
+avviava il login per CasaGest + lettura Agenda e per il profilo solo Agenda
+con creazione, ma rifiutava la creazione Agenda nello stesso consenso di
+CasaGest. Questa prova si ferma all’avvio del login: non verifica il consenso
+di un account né una chiamata effettuata da Muse.
 
 Questi risultati non certificano ogni account o gli altri client. Le procedure
 Claude, Cursor, VS Code, ChatGPT, Mistral, Meta AI (Muse) e del ponte sono
