@@ -20,9 +20,9 @@ Il dominio senza `/mcp` è una pagina web, non l’endpoint del protocollo.
 Un prompt può guidare la configurazione, ma non aggiunge da solo un connettore
 a una piattaforma che richiede un intervento nelle impostazioni.
 
-Prima del login scegli i prodotti e gli accessi desiderati. Puoi consultare
-CasaGest e InsiemeAgenda con lo stesso consenso; per creare appuntamenti usa
-il [profilo solo Agenda](INSTRUCTIONS.md#3-scope-connessione-e-permessi-casagest-sono-distinti).
+Prima del login scegli i prodotti e gli accessi desiderati. Puoi usare CasaGest,
+consultare Agenda e creare appuntamenti con lo stesso consenso. Scegli il
+[profilo adatto](INSTRUCTIONS.md#3-scope-connessione-e-permessi-casagest-sono-distinti).
 
 **Claude web:** usa direttamente **«Usa il tuo client OAuth» / Opzioni avanzate**
 e segui la [procedura dedicata](INSTRUCTIONS.md#claude-web), inserendo l’URL client

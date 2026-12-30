@@ -13,9 +13,9 @@ o eseguire operazioni non richieste dall’utente.
 **Prima del login, chiedi se l’utente vuole CasaGest, InsiemeAgenda o entrambi**,
 salvo che l’abbia già specificato. Se vuole consultare Agenda, includi
 `appointments.read` nel profilo concordato: non presentare una lista di soli
-profili CasaGest. Se vuole anche creare appuntamenti, proponi il profilo
-**solo Agenda** della [sezione 3](#3-scope-connessione-e-permessi-casagest-sono-distinti):
-l’attuale login rifiuta `appointments.create` insieme agli scope CasaGest.
+profili CasaGest. Se vuole anche creare appuntamenti, includi
+`appointments.create` nello stesso consenso, se pubblicizzato dalla risorsa MCP.
+Usa il profilo appropriato della [sezione 3](#3-scope-connessione-e-permessi-casagest-sono-distinti).
 Non aggiungere accessi o scritture senza il consenso dell’utente.
 
 Leggi questa guida integralmente, ma **non trasferire automaticamente il flusso
@@ -161,6 +161,9 @@ properties.read properties.create properties.update contacts.read contacts.creat
 CasaGest e InsiemeAgenda — consultazione:
 properties.read contacts.read appointments.read offline_access
 
+CasaGest e InsiemeAgenda — tutti gli accessi attualmente esposti:
+properties.read properties.create properties.update contacts.read contacts.create contacts.update appointments.read appointments.create offline_access
+
 Solo InsiemeAgenda — consultazione:
 appointments.read offline_access
 
@@ -168,13 +171,11 @@ Solo InsiemeAgenda — consultazione e creazione di appuntamenti:
 appointments.read appointments.create offline_access
 ```
 
-Per aggiungere la sola lettura Agenda a un altro profilo CasaGest concordato,
-aggiungi `appointments.read`, senza alterare gli altri permessi.
-**Non combinare `appointments.create` con `properties.*` o `contacts.*` nello
-stesso consenso:** il login InsiemeID attuale rifiuta questa combinazione.
-Se servono sia CasaGest sia la creazione di appuntamenti, usa un’autorizzazione
-OAuth separata per Agenda solo se il client può mantenerla distinta; altrimenti
-spiega il limite e indica [Nuovo appuntamento](https://agenda.gruppoinsieme.it/appointments/new).
+Per aggiungere Agenda a un altro profilo CasaGest concordato, aggiungi
+`appointments.read` per la consultazione e `appointments.create` solo se
+l’utente vuole anche creare appuntamenti e la risorsa MCP lo annuncia. Il
+consenso combinato per la creazione richiede un collegamento Agenda verificato.
+Se la creazione non è disponibile, indica [Nuovo appuntamento](https://agenda.gruppoinsieme.it/appointments/new).
 Non richiedere `appointments.update` né tutti gli scope della discovery
 InsiemeID, che serve anche altri prodotti. Prendi dalla discovery della risorsa
 MCP gli scope pubblicizzati e da questa sezione i profili compatibili: la
@@ -330,7 +331,7 @@ può lasciare attivo il metodo automatico precedente.
 Se il modulo permette scope espliciti, applica il profilo concordato nella
 sezione 3. Altrimenti Claude normalmente ricava gli scope dalla discovery della
 risorsa e aggiunge `offline_access`: può quindi chiedere più operazioni di
-quelle concordate, o una combinazione che InsiemeID rifiuta.
+quelle concordate.
 **Chiedere un profilo in chat non lo configura nel connettore.**
 Non dichiarare applicata la sola lettura o la sola creazione bozze senza aver
 verificato la richiesta effettiva. Se il consenso è più ampio del profilo scelto,
@@ -647,7 +648,7 @@ di callback per risolvere un problema di rete.
 | `AGENCY_LINK_UNAVAILABLE` / 503 | Fonte temporaneamente indisponibile: non trasformare il problema in assenza di dati. |
 | `Scope insufficienti … properties.create` | La connessione non delega la creazione; non prova che l’account CasaGest non abbia quel privilegio. Concorda gli scope e ripeti OAuth. |
 | Manca `appointments.read` dopo il login | Agenda non risulta autorizzata in lettura. Verifica che il client abbia richiesto lo scope; se l’utente vuole Agenda, ripeti il consenso e controlla `contesto_connessione`. |
-| «Scope misti CasaGest/Agenda non supportati per la scrittura» | Per consultare entrambi usa CasaGest + `appointments.read`; per creare appuntamenti usa un’autorizzazione solo Agenda distinta, se supportata dal client. |
+| `invalid_scope` con `appointments.update` | La modifica degli appuntamenti non è ancora esposta via MCP. Rimuovi `appointments.update`; lettura e creazione possono essere richieste insieme a CasaGest. |
 | Altro 403 | Interrompi: non prova che serva uno scope più ampio; può essere un limite di dominio. Non cercare percorsi alternativi per aggirarlo. |
 | 404 su un record | Non dimostra che il record non esista: può essere non accessibile, non attivo o non esposto. |
 | Timeout dopo una scrittura | Esito incerto: non ripetere automaticamente, per evitare duplicati. |
@@ -736,12 +737,12 @@ Verificato sul servizio il 17 novembre 2026:
 - nella sessione di collaudo sono state effettuate letture e una creazione bozza
   dopo il consenso a `properties.create`.
 
-Verifica del 30 dicembre 2026: la discovery MCP annunciava `appointments.read`
-e `appointments.create`. Con il client documentato per Muse, InsiemeID
-avviava il login per CasaGest + lettura Agenda e per il profilo solo Agenda
-con creazione, ma rifiutava la creazione Agenda nello stesso consenso di
-CasaGest. Questa prova si ferma all’avvio del login: non verifica il consenso
-di un account né una chiamata effettuata da Muse.
+Verifica del 30 dicembre 2026 dopo il rilascio InsiemeID: il client documentato
+per Mistral ha ricevuto il reindirizzamento alla pagina di login richiedendo
+insieme tutti gli scope pubblicizzati dalla risorsa MCP, inclusi
+`appointments.read` e `appointments.create`. Questa prova si ferma all’avvio
+del login: non verifica il consenso di un account né una chiamata effettuata
+da Mistral.
 
 Questi risultati non certificano ogni account o gli altri client. Le procedure
 Claude, Cursor, VS Code, ChatGPT, Mistral, Meta AI (Muse) e del ponte sono
