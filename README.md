@@ -1,7 +1,7 @@
 # Agenti AI Insieme
 
 Istruzioni pubbliche per collegare gli assistenti AI ai servizi Insieme.
-La prima integrazione documentata è **CasaGest MCP**, con accesso personale
+Il connettore documentato offre accesso a **CasaGest** e **InsiemeAgenda**
 tramite OAuth InsiemeID.
 
 ## Per iniziare
@@ -19,6 +19,10 @@ completa, le differenze tra piattaforme e le regole operative sono in
 Il dominio senza `/mcp` è una pagina web, non l’endpoint del protocollo.
 Un prompt può guidare la configurazione, ma non aggiunge da solo un connettore
 a una piattaforma che richiede un intervento nelle impostazioni.
+
+Prima del login scegli i prodotti e gli accessi desiderati. Puoi consultare
+CasaGest e InsiemeAgenda con lo stesso consenso; per creare appuntamenti usa
+il [profilo solo Agenda](INSTRUCTIONS.md#3-scope-connessione-e-permessi-casagest-sono-distinti).
 
 **Claude web:** usa direttamente **«Usa il tuo client OAuth» / Opzioni avanzate**
 e segui la [procedura dedicata](INSTRUCTIONS.md#claude-web), inserendo l’URL client
